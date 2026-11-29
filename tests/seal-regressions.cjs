@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),nodes=new Map();
 function el(id){if(!nodes.has(id)){const classes=new Set();nodes.set(id,{value:({sealGroup:'2',sealMotion:'static',sealInstallation:'piston'})[id]||'',dataset:{},options:[{},{}],checked:id==='sealLegacy',innerHTML:'',textContent:'',hidden:false,classList:{toggle(c,on){on?classes.add(c):classes.delete(c)}},addEventListener(e,fn){this['on'+e]=fn},focus(){}})}return nodes.get(id)}
-const c=vm.createContext({document:{getElementById:el},scrollTo(){}});vm.runInContext(['seals-data','seals'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n'),c);
+const c=vm.createContext({document:{getElementById:el},scrollTo(){}});vm.runInContext(['seals-data','seals-tolerances','seals'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n'),c);
 const run=s=>vm.runInContext(s,c),get=s=>JSON.parse(JSON.stringify(run(s))),ring=code=>get(`SEAL_RINGS.find(r=>r.code==='${code}')`);
 assert.equal(run('SEAL_RINGS.length'),560);assert.equal(run('new Set(SEAL_RINGS.map(r=>r.code)).size'),560);
 assert.deepEqual(get("sealRange(SEAL_RINGS[0],1)"),{d1:[2.5999999999999996,2.8],d2:[1.3299999999999998,1.47]});
