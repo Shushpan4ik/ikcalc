@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..');
-const code=['data','gost-tolerances','pipe-threads','pipe-diagrams','pipe-reference','gost-pipe','app'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n');
+const code=['data','gost-tolerances','pipe-threads','pipe-diagrams','pipe-reference','gost-pipe','seals-data','seals','app'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n');
 for(const width of [375,1280]){
  const nodes=new Map();
- function el(id){if(!nodes.has(id)){let value=({sys:'ALL',series:'ALL',refSide:'external',tol:'.20'})[id]??'',html='';const classes=new Set();nodes.set(id,{get value(){return value},set value(v){value=v},get innerHTML(){return html},set innerHTML(v){html=v;if(id==='series')value='ALL'},textContent:'',hidden:false,classList:{add(v){classes.add(v)},remove(v){classes.delete(v)},toggle(v,b){b?classes.add(v):classes.delete(v)},contains(v){return classes.has(v)}},addEventListener(ev,fn){this['event_'+ev]=fn},setAttribute(){},removeAttribute(){}})}return nodes.get(id)}
+ function el(id){if(!nodes.has(id)){let value=({sys:'ALL',series:'ALL',refSide:'external',tol:'.20',sealGroup:'2',sealMotion:'static',sealInstallation:'piston'})[id]??'',html='';const classes=new Set();nodes.set(id,{get value(){return value},set value(v){value=v},get innerHTML(){return html},set innerHTML(v){html=v;if(id==='series')value='ALL'},textContent:'',hidden:false,dataset:{},options:[{},{}],checked:false,focus(){},classList:{add(v){classes.add(v)},remove(v){classes.delete(v)},toggle(v,b){b?classes.add(v):classes.delete(v)},contains(v){return classes.has(v)}},addEventListener(ev,fn){this['event_'+ev]=fn},setAttribute(){},removeAttribute(){}})}return nodes.get(id)}
  const win={matchMedia:()=>({matches:width<760,addEventListener(){}}),location:{hash:''},history:{pushState(a,b,h){win.location.hash=h}},addEventListener(){}};
  const context=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[]},window:win,scrollTo(){},setTimeout,clearTimeout});
  vm.runInContext(code,context);
@@ -19,6 +19,7 @@ for(const width of [375,1280]){
  el('dia').value='20.8';el('tpi').value='14';vm.runInContext('search()',context);assert.match(el('results').innerHTML,/G 1\/2/);
  vm.runInContext("openRefDetail('GOST_6357_G_3')",context);assert.match(el('detailBody').innerHTML,/86,405/);
  el('back').onclick();assert.ok(el('reference').classList.contains('on'));
+ vm.runInContext("showPage('seals')",context);assert.ok(el('seals').classList.contains('on'));assert.equal(win.location.hash,'#seals');assert.equal(el('threadNav').hidden,true);
  vm.runInContext("showPage('home')",context);assert.equal(el('threadNav').hidden,true);
 }
 console.log('PASS: home navigation, linked filters, names/help, compatible selection, reset, mobile/desktop rendering, finder, G3 and return navigation.');

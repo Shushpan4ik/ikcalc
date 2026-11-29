@@ -6,13 +6,14 @@ THREADS.push(...PIPE_THREADS, ...GOST_PIPE_THREADS);
 const $=id=>document.getElementById(id), fmt=(x,n=3)=>x==null||Number.isNaN(+x)?'—':Number(x).toFixed(n).replace('.',',').replace(/,?0+$/,'');
 let side='external', last=[], prevPage='home', current=null, sort={key:'diameter_mm',dir:1};
 function showPage(id,route=true){
- if(!['home','reference','finder','about','detail'].includes(id))id='home';
+ if(!['home','reference','finder','about','detail','seals'].includes(id))id='home';
  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
  $(id).classList.add('on');
  document.querySelectorAll('[data-page]').forEach(b=>{const active=b.dataset.page===id;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('threadNav').hidden=!['reference','finder','detail'].includes(id);
  if(id!=='detail')prevPage=id;
  if(id==='reference')renderReference();
+ if(id==='seals')renderSeals();
  if(route&&id!=='detail'&&window.location.hash!=='#'+id)window.history.pushState(null,'','#'+id);
  scrollTo(0,0);
 }

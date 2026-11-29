@@ -1,0 +1,59 @@
+// ГОСТ 9833-73: tabulated selection, with no interpolation between sizes.
+function sealNumber(v){return v===''?null:Number(String(v).replace(',','.'))}
+function sealRange(r,group){const a=SEAL_SECTION_DEVIATIONS[r.d2][group-1];return {d1:[r.d1+r.d1Lower,r.d1],d2:[r.d2+a[0],r.d2+a[1]]}}
+function sealFilter(filters){return SEAL_RINGS.filter(r=>{
+ if(filters.section&&r.d2!==+filters.section)return false;
+ if(!filters.legacy&&r.notRecommended)return false;
+ if(filters.q&&!r.code.includes(filters.q.replace(/[–—\s]/g,'-')))return false;
+ if(filters.d!=null&&r.d!==filters.d)return false;
+ if(filters.D!=null&&r.D!==filters.D)return false;
+ return true;
+})}
+function sealGroove(r,type,motion){if(type==='face')return motion==='static'?r.face:null;return r.radial[motion]||null}
+function renderSeals(){
+ const el=id=>document.getElementById(id),num=x=>Number(x.toFixed(3)).toLocaleString('ru-RU'),src=(p,label)=>`<a href="assets/seals/source-${p}.png" target="_blank" rel="noopener">${label} · с. ${p-1} (PDF ${p})</a>`;
+ const diagram=f=>{const m=SEAL_FIGURES[f];return `<figure class="sealFigure"><a href="assets/seals/figure-${f}.png" target="_blank" rel="noopener"><img src="assets/seals/figure-${f}.png" width="${m.width}" height="${m.height}" alt="Оригинальный чертёж ${f} ГОСТ 9833-73" loading="lazy"/></a><figcaption>ГОСТ 9833-73 · черт. ${f} · ${src(m.page,'страница оригинала')}</figcaption></figure>`};
+ if(el('seals').dataset.ready)return;
+ el('seals').dataset.ready='true';
+ el('sealSection').innerHTML='<option value="">Все сечения</option>'+SEAL_SECTIONS.map(s=>`<option value="${s}">d₂ = ${num(s)} мм</option>`).join('');
+ el('sealCoverage').textContent=`Проверенная часть ГОСТ 9833-73: ${SEAL_RINGS.length} типоразмеров, все 9 сечений. Остальные строки пока не перенесены; отсутствие результата не означает отсутствия размера в стандарте.`;
+ let selected=null,mode='rings';
+ function switchMode(v){mode=v;el('sealCatalogue').hidden=v!=='rings';el('sealGrooves').hidden=v!=='grooves';el('sealRingTab').classList.toggle('on',v==='rings');el('sealGrooveTab').classList.toggle('on',v==='grooves');if(v==='grooves')updateGroove();else el('sealGroup').options[0].disabled=false}
+ function updateGroove(){
+  const type=el('sealInstallation').value;
+  const motion=el('sealMotion');const group=el('sealGroup');
+  const staticOnly=type==='face'||selected?.d2===1.4;
+  if(staticOnly)motion.value='static';
+  motion.options[1].disabled=staticOnly;
+  if(mode==='grooves'&&motion.value==='static')group.value='2';
+  group.options[0].disabled=mode==='grooves'&&motion.value==='static';
+  el('sealMotionHelp').textContent=type==='face'?'Торцевое уплотнение: неподвижное соединение.':selected?.d2===1.4?'Для сечения 1,4 мм стандарт приводит только неподвижную установку.':'Подвижная и неподвижная установка имеют разные размеры канавки.';
+  if(!selected){el('sealGrooveResult').innerHTML='<p class="note">Выберите кольцо в справочнике и нажмите «Подобрать канавку».</p>';return}
+  const r=selected,g=sealGroove(r,type,motion.value),rg=sealRange(r,+group.value);
+  const row=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
+  let body='',figure=r.radial.figure;
+  if(type==='face'){
+   figure=r.face.figure;
+   body=row('Внутренний диаметр канавки d₄',num(g.d4)+' h13')+row('Наружный диаметр канавки D₂',num(g.D2)+' H11')+row('Глубина по чертежу',num(g.depth)+'…'+num(g.depth+.1)+' мм (+0,1 / 0)')+row('Радиальная ширина (D₂ − d₄) / 2',num((g.D2-g.d4)/2)+' мм · вычислено');
+  }else{
+   const [d3,D1,b]=g;
+   body=(type==='piston'?row('Цилиндр D (номинал)',num(r.D)+' мм')+row('Дно наружной канавки d₃',num(d3)+' h9'):row('Шток d (номинал)',num(r.d)+' мм')+row('Дно внутренней канавки D₁',num(D1)+' H9'))+row('Ширина канавки b',num(b)+' H13')+row('Радиальная глубина '+(type==='piston'?'(D − d₃) / 2':'(D₁ − d) / 2'),num(type==='piston'?(r.D-d3)/2:(D1-r.d)/2)+' мм · вычислено')+row('Радиальное биение А относительно Б',num(r.radial.runout)+' мм');
+  }
+  el('sealGrooveResult').innerHTML=`<h2>Канавка для ${r.code}</h2><p>${type==='face'?'Торцевое уплотнение':type==='piston'?'Поршень · наружная канавка':'Шток · внутренняя канавка'} · ${motion.value==='static'?'неподвижное':'подвижное'} соединение · без защитных колец.</p>${r.notRecommended?'<p class="note">ГОСТ не рекомендует этот типоразмер к применению (примечание к табл. 9).</p>':''}<table class="dtable sealDimensions"><tbody>${body}</tbody></table><p class="source">ГОСТ 9833-73, рекомендуемое приложение: ${src(g.page||r.radial.page,'табл. '+(g.table||r.radial.table))}; ${src(24,'табл. 1а — поля допусков')}.</p><p class="hint">Поля h9, H9, H13, h13 и H11 сохранены в обозначениях стандарта. Их численные отклонения здесь не вычисляются: ГОСТ 25346 и 25347 отсутствуют среди загруженных документов. Посадку сопряжённых деталей выбирают отдельно по давлению и виду соединения (табл. 1 приложения).</p><p>Кольцо, группа ${group.value}: свободный d₁ ${num(rg.d1[0])}…${num(rg.d1[1])} мм; сечение d₂ ${num(rg.d2[0])}…${num(rg.d2[1])} мм.</p>${diagram(figure)}<p class="hint">Радиусы, уклоны и обозначения поверхностей — на оригинальном чертеже. Размеры со звёздочкой обеспечиваются инструментом. Это подбор табличного посадочного места; материал, рабочая среда и допустимое давление автоматически не выбираются.</p>`;
+ }
+ function renderList(){
+  const filters={q:el('sealSearch').value.trim(),section:el('sealSection').value,d:sealNumber(el('sealRod').value),D:sealNumber(el('sealCylinder').value),legacy:el('sealLegacy').checked};
+  const list=sealFilter(filters),group=+el('sealGroup').value;
+  const invalid=[filters.d,filters.D].some(v=>v!=null&&(!Number.isFinite(v)||v<=0));
+  el('sealCount').textContent=invalid?'Введите положительные диаметры в миллиметрах.':`Найдено ${list.length} из ${SEAL_RINGS.length} проверенных типоразмеров.${!filters.legacy&&filters.section==='7.5'?' Включите показ не рекомендуемых типоразмеров: для сечения 7,5 мм ГОСТ содержит такое примечание.':''}`;
+  el('sealList').innerHTML=invalid?'':list.map(r=>{const z=sealRange(r,group);return `<article class="card sealRing"><div class="tag">ГОСТ 9833-73 · группа ${group}</div><h2>${r.code}</h2><p>Свободный d₁ <b>${num(r.d1)}</b> мм · сечение d₂ <b>${num(r.d2)}</b> мм</p><dl><div><dt>d₁ с допуском</dt><dd>${num(z.d1[0])}…${num(z.d1[1])} мм</dd></div><div><dt>d₂ с допуском</dt><dd>${num(z.d2[0])}…${num(z.d2[1])} мм</dd></div><div><dt>Шток d / цилиндр D</dt><dd>${num(r.d)} / ${num(r.D)} мм</dd></div></dl>${r.notRecommended?'<p class="note">Применять не рекомендуется: примечание к табл. 9.</p>':''}<p class="source">${src(r.ringPage,'Табл. '+r.ringTable)} · ${src(3,'допуски d₂, табл. 1')}</p><button class="chip" data-seal-code="${r.code}">Подобрать канавку</button></article>`}).join('')||(!invalid?'<p class="note">В проверенной части таблиц совпадений нет. Сбросьте фильтры или измените размер.</p>':'');
+ }
+ el('sealList').onclick=e=>{const b=e.target.closest('[data-seal-code]');if(!b)return;selected=SEAL_RINGS.find(r=>r.code===b.dataset.sealCode);el('sealSelected').textContent=selected.code;switchMode('grooves');el('sealGrooveTab').focus();scrollTo(0,0)};
+ ['sealSearch','sealSection','sealRod','sealCylinder','sealLegacy'].forEach(id=>el(id).addEventListener('input',renderList));
+ el('sealGroup').onchange=()=>{renderList();if(mode==='grooves')updateGroove()};
+ ['sealMotion','sealInstallation'].forEach(id=>el(id).onchange=()=>{updateGroove();renderList()});
+ el('sealReset').onclick=()=>{['sealSearch','sealSection','sealRod','sealCylinder'].forEach(id=>el(id).value='');el('sealLegacy').checked=false;renderList()};
+ el('sealRingTab').onclick=()=>{switchMode('rings');renderList()};el('sealGrooveTab').onclick=()=>switchMode('grooves');
+ el('sealRingFigure').innerHTML=diagram(1);
+ renderList();updateGroove();
+}
