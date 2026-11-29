@@ -10,7 +10,7 @@ for(let i=0;i<expected.length;i++)for(const[grade,col]of[[9,1],[11,2],[13,3]])fo
  if(i<expected.length-1){const next=get(`sealTolerance(${upper+.0001},'${f}')`);assert.equal(letter==='H'?next.upper:-next.lower,expected[i+1][col]);}
 }
 for(const n of ['null','undefined','NaN','Infinity','0','-1','630.001',"'10'"])assert.equal(vm.runInContext(`sealTolerance(${n},'h9')`,c),null);
-assert.equal(vm.runInContext("sealTolerance(10,'f9')",c),null);
+assert.equal(vm.runInContext("sealTolerance(10,'f10')",c),null);
 assert.deepEqual(get("sealTolerance(10.3,'h9')"),{nominal:10.3,field:'h9',lower:-.043,upper:0,min:10.257,max:10.3,table:22});
 assert.equal(get("sealTolerance(3.6,'H13')").max,3.78);assert.equal(get("sealTolerance(8,'h13')").min,7.78);
 assert.equal(get("sealTolerance(501.4,'h9')").min,501.225);assert.equal(get("sealTolerance(510,'H11')").max,510.44);

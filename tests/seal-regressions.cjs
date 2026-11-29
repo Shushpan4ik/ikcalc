@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),nodes=new Map();
 function el(id){if(!nodes.has(id)){const classes=new Set();nodes.set(id,{value:({sealGroup:'2',sealMotion:'static',sealInstallation:'piston'})[id]||'',dataset:{},options:[{},{}],checked:id==='sealLegacy',innerHTML:'',textContent:'',hidden:false,classList:{toggle(c,on){on?classes.add(c):classes.delete(c)}},addEventListener(e,fn){this['on'+e]=fn},focus(){}})}return nodes.get(id)}
-const c=vm.createContext({document:{getElementById:el},scrollTo(){}});vm.runInContext(['seals-data','seals-tolerances','seals'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n'),c);
+const c=vm.createContext({document:{getElementById:el},scrollTo(){}});vm.runInContext(['seals-data','seals-tolerances','seals-fits','seals'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n'),c);
 const run=s=>vm.runInContext(s,c),get=s=>JSON.parse(JSON.stringify(run(s))),ring=code=>get(`SEAL_RINGS.find(r=>r.code==='${code}')`);
 assert.equal(run('SEAL_RINGS.length'),560);assert.equal(run('new Set(SEAL_RINGS.map(r=>r.code)).size'),560);
 assert.deepEqual(get("sealRange(SEAL_RINGS[0],1)"),{d1:[2.5999999999999996,2.8],d2:[1.3299999999999998,1.47]});
@@ -50,3 +50,12 @@ for(const r of get('SEAL_RINGS')){
  }
 }
 console.log('PASS: full table coverage, null disputed fields, historical sizes, pagination, status filtering and every ring/installation rendering.');
+
+// Pressure selector updates the same selected ring; face mode has no cylindrical fit.
+el('sealList').onclick({target:{closest:()=>({dataset:{sealCode:'010-014-25'}})}});
+el('sealInstallation').value='rod';el('sealMotion').value='dynamic';el('sealInstallation').onchange();
+assert.match(el('sealFitResult').innerHTML,/10 H9/);assert.match(el('sealFitResult').innerHTML,/10 f9/);
+el('sealPressure').value='11';el('sealPressure').onchange();assert.match(el('sealFitResult').innerHTML,/Посадка H9\/f9/);
+el('sealInstallation').value='face';el('sealInstallation').onchange();assert.equal(el('sealFitResult').innerHTML,'');assert.equal(el('sealPressureControl').hidden,true);
+el('sealInstallation').value='piston';el('sealInstallation').onchange();assert.equal(el('sealPressureControl').hidden,false);assert.match(el('sealFitResult').innerHTML,/14 H10/);assert.match(el('sealFitResult').innerHTML,/14 h9/);
+console.log('PASS: pressure selector, same-nominal rod/piston limits and face-mode visibility.');
