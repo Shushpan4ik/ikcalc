@@ -126,6 +126,12 @@ function gostPipeDetail(thread) {
           return '<td>' + (limits ? pipeBetween(...limits) : '—') + '</td>';
         }).join('') + '</tr>').join('') + '</table></div>';
   }).join('');
+  const toleranceNote = '<p>Допуски по таблице 3: T<sub>d</sub> = ' + fmt(thread.fields.A.external.major[1] - thread.fields.A.external.major[0], 3) +
+    ' мм; T<sub>d₂</sub> = T<sub>D₂</sub>: A — ' + fmt(thread.fields.A.external.pitch[1] - thread.fields.A.external.pitch[0], 3) +
+    ' мм, B — ' + fmt(thread.fields.B.external.pitch[1] - thread.fields.B.external.pitch[0], 3) +
+    ' мм; T<sub>D₁</sub> = ' + fmt(thread.fields.A.internal.minor[1] - thread.fields.A.internal.minor[0], 3) + ' мм.</p>';
+  const sourceNote = thread.size === '3 1/4'
+    ? '<p class="note">Для G 3¼ допуск D₂ класса A равен 0,217 мм: таблица 3 скана и верхнее отклонение +217 мкм в таблице 5. Значение 214 мкм в отдельных HTML-копиях не соответствует этим таблицам.</p>' : '';
   const conflict = thread.size === '3'
     ? '<p class="note">Средний диаметр G 3 подтверждён: d₂ = D₂ = 86,405 мм. В исходном PDF допущена опечатка 85,405 мм. Основание — письмо Росстандарта от 27.12.2019 № 3086-ОГ/03, приведённое в <a href="https://normadocs.ru/gost_6357-81" target="_blank" rel="noopener">примечании к таблице 2 ГОСТ 6357-81</a>. Допуски среднего диаметра по таблицам 3 и 5: A — 0,217 мм, B — 0,434 мм.</p>'
     : '';
@@ -133,9 +139,9 @@ function gostPipeDetail(thread) {
     '</h2></div></div><p>Цилиндрическая резьба · 55° · ' + thread.tpi + ' TPI · ' +
     (thread.primary ? 'Ряд 1' : 'Ряд 2') + '</p>' + figure +
     '<h3>Основные размеры · таблицы 1–2</h3>' + dimensions +
-    conflict + '<h3>Предельные размеры · таблицы 3 и 5</h3>' + toleranceRows +
+    conflict + '<h3>Предельные размеры · таблицы 3 и 5</h3>' + toleranceRows + toleranceNote + sourceNote +
     '<p class="note">Для наружного d₁ установлена только верхняя граница, для внутреннего D — только нижняя (§§ 3.2, 3.7). Классы A и B относятся к среднему диаметру. Проверка одного наружного или внутреннего диаметра не определяет класс точности.</p>' +
     '<p>Длина свинчивания N свыше ' + thread.engagement[0] + ' до ' + thread.engagement[1] +
     ' мм включительно. L свыше ' + thread.engagement[1] + ' мм (табл. 4). Для соединения с наружной конической резьбой по ГОСТ 6211 внутренняя G должна иметь класс A (§ 3.6).</p>' +
-    '<p class="source">ГОСТ 6357-81 · черт. 1 · табл. 1–5, стр. 1–5. Учтена поправка ИУС № 5-2008 к обозначению класса B в табл. 3.</p>';
+    '<p class="source"><a href="https://normadocs.ru/gost_6357-81" target="_blank" rel="noopener">ГОСТ 6357-81 · таблицы 1–5</a> · черт. 1, стр. 1–5. Размеры и предельные отклонения сверены со сканом стандарта и <a href="https://files.stroyinf.ru/Data2/1/4294823/4294823141.htm" target="_blank" rel="noopener">второй публикацией таблиц</a>. Учтена <a href="https://files.stroyinf.ru/Data1/33/33558/index13261.htm" target="_blank" rel="noopener">поправка ИУС № 5-2008</a> к обозначению класса B в табл. 3.</p>';
 }
