@@ -61,3 +61,5 @@ body{font-size:16px}.sub{font-size:14px}.nav button{font-size:14px;min-height:44
 .sealSectorTag{color:var(--muted);font-size:12px;font-weight:500}.sealChosen summary b{font-size:17px}.sealChosenHint{font-size:12px;color:var(--muted);font-weight:400}
 .sealChosen #sealRingDetail{margin-bottom:0}.sealChosen>summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}
 @media(max-width:700px){.sealSector{padding:15px;margin-top:16px;border-radius:11px}.sealSectorHeader{gap:10px;margin-bottom:18px}.sealSectorHeader h2{font-size:20px}.sealResults{margin-top:24px;padding-top:22px}.sealChosenHint{flex-basis:100%;order:3}.sealChosen summary b{font-size:16px}.sealSectorNumber{width:30px;height:30px}.sealSector .sealDimensions th{width:52%}}
+
+.sealResultNotes{border-top:1px solid var(--line);margin-top:18px;padding-top:7px}.sealResultNotes>summary{color:var(--accent);font-size:13px}.sealResultNotes[open]>summary{margin-bottom:10px}.sealResultNotes p{line-height:1.6}.sealResultNotes .sealFigure{margin-bottom:12px}
