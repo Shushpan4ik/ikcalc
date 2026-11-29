@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..');
-const code=['data','gost-tolerances','pipe-threads','pipe-diagrams','pipe-reference','gost-pipe','seals-data','seals-tolerances','seals-fits','seals','app'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n');
+const code=['data','gost-tolerances','pipe-threads','pipe-diagrams','pipe-reference','gost-pipe','seals-data','seals-tolerances','seals-fits','seals-backup','seals','app'].map(n=>fs.readFileSync(path.join(root,'js',n+'.js'),'utf8')).join('\n');
 for(const width of [375,1280]){
  const nodes=new Map();
  function el(id){if(!nodes.has(id)){let value=({sys:'ALL',series:'ALL',refSide:'external',tol:'.20',sealGroup:'2',sealMotion:'static',sealInstallation:'piston'})[id]??'',html='';const classes=new Set();nodes.set(id,{get value(){return value},set value(v){value=v},get innerHTML(){return html},set innerHTML(v){html=v;if(id==='series')value='ALL'},textContent:'',hidden:false,dataset:{},options:[{},{}],checked:false,focus(){},classList:{add(v){classes.add(v)},remove(v){classes.delete(v)},toggle(v,b){b?classes.add(v):classes.delete(v)},contains(v){return classes.has(v)}},addEventListener(ev,fn){this['event_'+ev]=fn},setAttribute(){},removeAttribute(){}})}return nodes.get(id)}
