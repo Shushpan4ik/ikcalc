@@ -15,7 +15,7 @@ function sealGroove(r,type,motion){if(type==='face')return motion==='static'?r.f
 function renderSeals(){
  const el=id=>document.getElementById(id),num=x=>x==null?'—':Number(x.toFixed(3)).toLocaleString('ru-RU'),src=(p,label)=>`<a href="assets/seals/source-${p}.png" target="_blank" rel="noopener">${label} · с. ${p-1} (PDF ${p})</a>`;
  const fit=(n,field)=>{const t=sealTolerance(n,field);if(!t)return '— требуется сверка';const signed=x=>x>0?'+'+num(x):x<0?'−'+num(-x):'0';return `<b>${num(n)} ${field}</b><span class="sealFitLimits">Отклонения: ${signed(t.upper)} / ${signed(t.lower)} мм<br>Пределы: ${num(t.min)}…${num(t.max)} мм</span>`};
- const diagram=(f,compact=false)=>{const m=SEAL_FIGURES[f];return `<figure class="sealFigure"><a href="assets/seals/figure-${f}.png" target="_blank" rel="noopener"><img src="assets/seals/figure-${f}.png" width="${m.width}" height="${m.height}" alt="Оригинальный чертёж ${f} ГОСТ 9833-73" loading="lazy"/></a><figcaption>${compact?'Оригинальный чертёж '+f:`ГОСТ 9833-73 · черт. ${f} · ${src(m.page,'страница оригинала')}`}</figcaption></figure>`};
+ const diagram=(f,compact=false)=>{const m=SEAL_FIGURES[f];return `<figure class="sealFigure"><button type="button" class="sealImageButton" data-seal-image="assets/seals/figure-${f}.png" data-seal-caption="Оригинальный чертёж ${f} ГОСТ 9833-73" aria-label="Увеличить оригинальный чертёж ${f}"><img src="assets/seals/figure-${f}.png" width="${m.width}" height="${m.height}" alt="Оригинальный чертёж ${f} ГОСТ 9833-73" loading="lazy"/></button><figcaption>${compact?'Оригинальный чертёж '+f:`ГОСТ 9833-73 · черт. ${f} · ${src(m.page,'страница оригинала')}`}</figcaption></figure>`};
  if(el('seals').dataset.ready)return;
  el('seals').dataset.ready='true';
  el('sealSection').innerHTML='<option value="">Все сечения</option>'+SEAL_SECTIONS.map(s=>`<option value="${s}">d₂ = ${num(s)} мм</option>`).join('');
@@ -28,7 +28,7 @@ function renderSeals(){
   const backupCount=Number(el('sealBackup').value||0);
   el('sealBackupInputs').hidden=!backupCount||type==='face';
   el('sealBackupSecond').hidden=backupCount!==2;
-  const backupDiagram=()=>'<figure class="sealFigure"><a href="assets/seals/backup-installation.png" target="_blank" rel="noopener"><img src="assets/seals/backup-installation.png" width="1040" height="510" alt="ГОСТ 9833-73, приложение, оригинальный чертёж 2 — установка с защитными кольцами" loading="lazy"/></a><figcaption>Оригинальный чертёж 2 · общая схема с защитными кольцами.</figcaption></figure>';
+  const backupDiagram=()=>'<figure class="sealFigure"><button type="button" class="sealImageButton" data-seal-image="assets/seals/backup-installation.png" data-seal-caption="Оригинальный чертёж 2 — установка с защитными кольцами" aria-label="Увеличить схему с защитными кольцами"><img src="assets/seals/backup-installation.png" width="1040" height="510" alt="ГОСТ 9833-73, приложение, оригинальный чертёж 2 — установка с защитными кольцами" loading="lazy"/></button><figcaption>Оригинальный чертёж 2 · общая схема с защитными кольцами.</figcaption></figure>';
   const backupSource='<a href="assets/seals/backup-rules.png" target="_blank" rel="noopener">ГОСТ 9833-73, приложение, пп. 3.1–3.2 · с. 58 (PDF 59)</a>';
   const motion=el('sealMotion');const group=el('sealGroup');
   const staticOnly=type==='face'||(selected&&!selected.radial.dynamic);
