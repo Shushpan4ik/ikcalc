@@ -79,3 +79,12 @@ body{font-size:16px}.sub{font-size:14px}.nav button{font-size:14px;min-height:44
 .sealViewerTools output{margin-right:auto}.sealTouchHelp{display:none}
 @media(pointer:fine){#sealViewerMinus,#sealViewerPlus{display:none}}
 @media(pointer:coarse){.sealTouchHelp{display:inline}.sealMouseHelp{display:none}}
+
+.standardsGroup{margin-top:24px}
+.standardsGroup h2{font-size:18px;margin:0 0 10px}
+.standardsGroup li{line-height:1.55}
+.standardsList{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid var(--line)}
+.standardsList li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.standardsList p{margin:0;color:var(--muted)}
+@media(max-width:760px){.header .nav button{min-width:0;padding:9px 5px}}
+@media(max-width:480px){.standardsList li{grid-template-columns:1fr;gap:3px}}
