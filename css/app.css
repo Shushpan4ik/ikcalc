@@ -88,3 +88,11 @@ body{font-size:16px}.sub{font-size:14px}.nav button{font-size:14px;min-height:44
 .standardsList p{margin:0;color:var(--muted)}
 @media(max-width:760px){.header .nav button{min-width:0;padding:9px 5px}}
 @media(max-width:480px){.standardsList li{grid-template-columns:1fr;gap:3px}}
+
+.sealSystemSwitch { flex-wrap: wrap; margin: 14px 0; }
+#isoList { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+#isoList .sealRowHead, #isoList .sealRow {
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(52px, .55fr)) 16px;
+}
+#isoMore { margin-top: 12px; }
+#isoResult .sealDimensions td { white-space: normal; }
